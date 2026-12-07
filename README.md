@@ -1,42 +1,52 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
+# VGA Generative Art Engine (Tiny Tapeout, SystemVerilog)
 
-# Tiny Tapeout Verilog Project Template
+These files go on top of a fresh copy of
+[chipdiscover-verilog-template](https://github.com/chipfoundry/chipdiscover-verilog-template).
+Delete the template's `src/project.v`, then copy these folders in, replacing any files that already exist.
 
-- [Read the documentation for project](docs/info.md)
+```
+src/vga_sync.sv               640x480@60 timing generator
+src/art_engine.sv             patterns, palettes, frame counter
+src/tt_um_adaoh3_vga_art.sv   Tiny Tapeout top level (TinyVGA Pmod pinout)
+info.yaml                     Tiny Tapeout config (1x2 tiles, 25.175 MHz, SystemVerilog)
+docs/info.md                  datasheet text, plus docs/preview.png
+test/                         cocotb test the GitHub Action runs (RTL + gate level)
+vivado/tb_vga_art.sv          full Vivado testbench, dumps frames as images
+tools/preview_model.py        Python model: previews art, cross-checks Vivado output
+tools/ppm_to_png.py           converts Vivado frame dumps to PNG + GIF
+```
 
-## What is Tiny Tapeout?
+## Simulate in Vivado
 
-Tiny Tapeout is an educational project that aims to make it easier and cheaper than ever to get your digital and analog designs manufactured on a real chip.
+1. Create a new RTL project (no board/part needed; any part is fine for simulation).
+2. Add the three files in `src/` as design sources.
+3. Add `vivado/tb_vga_art.sv` as a simulation source and set `tb_vga_art` as the simulation top.
+4. Run Behavioral Simulation, then type `run all` in the Tcl console.
+   It runs about 4M cycles. A healthy run ends with `Captured 8 frames, 0 errors` and `PASS`.
+5. The images `frame_0.ppm` to `frame_7.ppm` are written to
+   `<project>.sim/sim_1/behav/xsim/`. Convert them:
+   `python3 tools/ppm_to_png.py <that folder>/frame_*.ppm`
+6. Optional cross-check against the Python model (frame n is drawn with frame counter t = n + 1):
+   `python3 tools/preview_model.py --compare frame_0.ppm --ui 0x00 --t 1`
 
-To learn more and get started, visit https://tinytapeout.com.
+Tcl-only alternative from the repo root:
 
-## Set up your Verilog project
+```tcl
+create_project -force vga_art ./vivado_proj
+add_files {src/vga_sync.sv src/art_engine.sv src/tt_um_adaoh3_vga_art.sv}
+add_files -fileset sim_1 vivado/tb_vga_art.sv
+set_property top tb_vga_art [get_filesets sim_1]
+launch_simulation
+run all
+```
 
-1. Add your Verilog files to the `src` folder.
-2. Edit the [info.yaml](info.yaml) and update information about your project, paying special attention to the `source_files` and `top_module` properties. If you are upgrading an existing Tiny Tapeout project, check out our [online info.yaml migration tool](https://tinytapeout.github.io/tt-yaml-upgrade-tool/).
-3. Edit [docs/info.md](docs/info.md) and add a description of your project.
-4. Adapt the testbench to your design. See [test/README.md](test/README.md) for more information.
+## Controls
 
-The GitHub action will automatically build the ASIC files using [LibreLane](https://www.zerotoasiccourse.com/terminology/librelane/).
-
-## Enable GitHub actions to build the results page
-
-- [Enabling GitHub Pages](https://tinytapeout.com/faq/#my-github-action-is-failing-on-the-pages-part)
-
-## Resources
-
-- [FAQ](https://tinytapeout.com/faq/)
-- [Digital design lessons](https://tinytapeout.com/digital_design/)
-- [Learn how semiconductors work](https://tinytapeout.com/siliwiz/)
-- [Join the community](https://tinytapeout.com/discord)
-- [Build your design locally](https://www.tinytapeout.com/guides/local-hardening/)
-
-## What next?
-
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
-- Edit [this README](README.md) and explain your design, how it works, and how to test it.
-- Share your project on your social network of choice:
-  - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
-  - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
-  - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
-  - Bluesky [@tinytapeout.com](https://bsky.app/profile/tinytapeout.com)
+| Pin | Function |
+|---|---|
+| ui[2:0] | pattern (0 to 7) |
+| ui[4:3] | palette: direct, fire, ice, mono |
+| ui[5] | freeze |
+| ui[6] | mirror / kaleidoscope |
+| ui[7] | fast animation |
+| uo[7:0] | TinyVGA Pmod: R1 G1 B1 VSYNC R0 G0 B0 HSYNC |
