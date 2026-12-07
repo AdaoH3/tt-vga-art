@@ -6,22 +6,6 @@
 
 ![Pattern preview](docs/preview.png)
 
-These files go on top of a fresh copy of
-[chipdiscover-verilog-template](https://github.com/chipfoundry/chipdiscover-verilog-template).
-Delete the template's `src/project.v`, then copy these folders in, replacing any files that already exist.
-
-```
-src/vga_sync.sv               640x480@60 timing generator
-src/art_engine.sv             patterns, palettes, frame counter
-src/tt_um_adaoh3_vga_art.sv   Tiny Tapeout top level (TinyVGA Pmod pinout)
-info.yaml                     Tiny Tapeout config (1x2 tiles, 25.175 MHz, SystemVerilog)
-docs/info.md                  datasheet text, plus docs/preview.png
-test/                         cocotb test the GitHub Action runs (RTL + gate level)
-vivado/tb_vga_art.sv          full Vivado testbench, dumps frames as images
-tools/preview_model.py        Python model: previews art, cross-checks Vivado output
-tools/ppm_to_png.py           converts Vivado frame dumps to PNG + GIF
-```
-
 ## Simulate in Vivado
 
 1. Create a new RTL project (no board/part needed; any part is fine for simulation).
