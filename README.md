@@ -1,4 +1,10 @@
+[![gds](../../workflows/gds/badge.svg)](../../actions/workflows/gds.yaml) [![docs](../../workflows/docs/badge.svg)](../../actions/workflows/docs.yaml) [![test](../../workflows/test/badge.svg)](../../actions/workflows/test.yaml) [![fpga](../../workflows/fpga/badge.svg)](../../actions/workflows/fpga.yaml)
+
 # VGA Generative Art Engine (Tiny Tapeout, SystemVerilog)
+
+**[View the chip layout (GDS viewer)](https://adaoh3.github.io/tt-vga-art/)** · [Datasheet](docs/info.md)
+
+![Pattern preview](docs/preview.png)
 
 These files go on top of a fresh copy of
 [chipdiscover-verilog-template](https://github.com/chipfoundry/chipdiscover-verilog-template).
